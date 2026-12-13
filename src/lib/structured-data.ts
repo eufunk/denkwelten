@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/paths";
 import type { Article, Philosopher } from "@/types";
 
 import { absoluteUrl, siteConfig } from "./site";
@@ -15,14 +17,14 @@ const publisher = {
   url: siteConfig.url,
 };
 
-export function websiteJsonLd(): JsonLdObject {
+export function websiteJsonLd(locale: Locale, description: string): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteConfig.name,
-    description: siteConfig.description,
-    url: siteConfig.url,
-    inLanguage: siteConfig.locale,
+    description,
+    url: absoluteUrl(localizePath(locale)),
+    inLanguage: locale,
     publisher,
   };
 }
@@ -39,7 +41,7 @@ export function articleJsonLd(article: Article): JsonLdObject {
     keywords: article.tags.join(", "),
     author: { "@type": "Organization", name: article.author.name },
     publisher,
-    mainEntityOfPage: absoluteUrl(`/gedanken/${article.slug}`),
+    mainEntityOfPage: absoluteUrl(localizePath(article.locale, `/gedanken/${article.slug}`)),
   };
 }
 
@@ -55,10 +57,11 @@ export function philosopherJsonLd(philosopher: Philosopher): JsonLdObject {
     deathDate: philosopher.died.isoDate,
     birthPlace: philosopher.born.place,
     deathPlace: philosopher.died.place,
-    url: absoluteUrl(`/philosophen/${philosopher.slug}`),
+    url: absoluteUrl(localizePath(philosopher.locale, `/philosophen/${philosopher.slug}`)),
   };
 }
 
+/** `items[].path` ist bereits sprachpräfixiert. */
 export function breadcrumbJsonLd(items: { name: string; path: string }[]): JsonLdObject {
   return {
     "@context": "https://schema.org",

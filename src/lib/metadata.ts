@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 
+import { defaultLocale, locales, openGraphLocales, type Locale } from "@/i18n/config";
+import { localizePath } from "@/i18n/paths";
+
 import { siteConfig } from "./site";
 
 interface PageMetadataOptions {
+  locale: Locale;
   title: string;
   description: string;
-  /** Pfad der Seite, z. B. „/philosophen/platon“. Wird für die kanonische URL verwendet. */
+  /** Pfad der Seite ohne Sprachpräfix, z. B. „/philosophen/platon“. */
   path: string;
   type?: "website" | "article" | "profile";
   /** Nur für `type: "article"`. ISO-Datum. */
@@ -15,11 +19,21 @@ interface PageMetadataOptions {
   tags?: string[];
 }
 
+/** Sprachalternativen (hreflang) für einen Pfad ohne Sprachpräfix. */
+export function languageAlternates(path: string): Record<string, string> {
+  return {
+    ...Object.fromEntries(locales.map((locale) => [locale, localizePath(locale, path)])),
+    "x-default": localizePath(defaultLocale, path),
+  };
+}
+
 /**
- * Erzeugt einheitliche Metadaten (Titel, Beschreibung, Canonical, Open Graph, Twitter)
- * für eine Seite. Der Seitentitel wird über das Template im Root-Layout ergänzt.
+ * Erzeugt einheitliche Metadaten (Titel, Beschreibung, Canonical, hreflang,
+ * Open Graph, Twitter) für eine Seite. Der Seitentitel wird über das
+ * Template im Root-Layout ergänzt.
  */
 export function createPageMetadata({
+  locale,
   title,
   description,
   path,
@@ -29,20 +43,22 @@ export function createPageMetadata({
   authors,
   tags,
 }: PageMetadataOptions): Metadata {
+  const url = localizePath(locale, path);
   const openGraphBase = {
     title,
     description,
-    url: path,
+    url,
     siteName: siteConfig.name,
-    locale: siteConfig.openGraphLocale,
+    locale: openGraphLocales[locale],
+    alternateLocale: locales.filter((other) => other !== locale).map((other) => openGraphLocales[other]),
     // Explizit gesetzt, da eigene openGraph-Angaben das geerbte Bild sonst überschreiben.
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: siteConfig.name }],
+    images: [{ url: `/${locale}/opengraph-image`, width: 1200, height: 630, alt: siteConfig.name }],
   };
 
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph:
       type === "article"
         ? { ...openGraphBase, type, publishedTime, modifiedTime, authors, tags }

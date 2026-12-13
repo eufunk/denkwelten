@@ -2,18 +2,17 @@
 
 import { useTheme } from "@/hooks/use-theme";
 
+interface ThemeToggleProps {
+  labels: { toggle: string; toLight: string; toDark: string };
+}
+
 /**
  * Umschalter zwischen heller und dunkler Darstellung.
  * Das Symbol wird per CSS gewählt, damit Server- und Client-HTML übereinstimmen.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ labels }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
-  const label =
-    theme === undefined
-      ? "Darstellung wechseln"
-      : theme === "dark"
-        ? "Zur hellen Darstellung wechseln"
-        : "Zur dunklen Darstellung wechseln";
+  const label = theme === undefined ? labels.toggle : theme === "dark" ? labels.toLight : labels.toDark;
 
   return (
     <button

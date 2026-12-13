@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { Article } from "@/types";
 
+import { localizePath } from "@/i18n/paths";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 
@@ -29,13 +30,13 @@ export function ArticleCard({
   headingLevel: Heading = "h3",
   className,
 }: ArticleCardProps) {
-  const href = `/gedanken/${article.slug}`;
+  const href = localizePath(article.locale, `/gedanken/${article.slug}`);
 
   if (variant === "compact") {
     return (
       <article className={cn("group relative grid gap-2 py-6 sm:grid-cols-[9rem_1fr] sm:gap-8", className)}>
         <time dateTime={article.publishedAt} className="pt-1 text-sm text-muted">
-          {formatDate(article.publishedAt)}
+          {formatDate(article.publishedAt, article.locale)}
         </time>
         <div>
           <Heading className="text-2xl leading-snug font-medium transition-colors group-hover:text-accent">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { localizePath } from "@/i18n/paths";
 import type { Category } from "@/types";
 
 /**
@@ -17,7 +18,7 @@ export function EraTimeline({ eras }: { eras: Category[] }) {
           />
           <p className="text-sm text-muted">{era.period}</p>
           <h3 className="mt-1 text-2xl leading-tight font-medium transition-colors group-hover:text-accent">
-            <Link href={`/philosophie/${era.slug}`} className="after:absolute after:inset-0">
+            <Link href={localizePath(era.locale, `/philosophie/${era.slug}`)} className="after:absolute after:inset-0">
               {era.title}
             </Link>
           </h3>

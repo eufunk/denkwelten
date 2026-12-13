@@ -1,18 +1,22 @@
+import { localizePath } from "@/i18n/paths";
+import { getDictionary, getLocale } from "@/i18n/server";
 import type { Article } from "@/types";
 
 import { ArticleCard } from "@/components/articles/article-card";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 
-export function LatestArticles({ articles }: { articles: Article[] }) {
+export async function LatestArticles({ articles }: { articles: Article[] }) {
+  const locale = await getLocale();
+  const { home: t } = await getDictionary(locale);
   return (
     <Container as="section" aria-labelledby="aktuell" className="py-16 md:py-20">
       <SectionHeading
         id="aktuell"
         numeral={4}
-        eyebrow="Aktuelle Beiträge"
-        title="Zuletzt erschienen"
-        action={{ href: "/gedanken", label: "Zum Archiv" }}
+        eyebrow={t.latest.eyebrow}
+        title={t.latest.title}
+        action={{ href: localizePath(locale, "/gedanken"), label: t.latest.action }}
       />
       <div className="divide-y divide-line">
         {articles.map((article) => (

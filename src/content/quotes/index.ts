@@ -1,4 +1,4 @@
-import type { Quote } from "@/types";
+import type { QuoteEntry } from "@/types";
 
 import { antiqueQuotes } from "./antike";
 import { camusQuotes } from "./camus";
@@ -8,6 +8,6 @@ import { nietzscheQuotes } from "./nietzsche";
 /**
  * Register aller Zitate.
  * Regel: Jedes Zitat braucht eine überprüfbare Quellenangabe (Werk + Stelle).
- * Übersetzungen werden mit `rendering: "editorial"` gekennzeichnet.
+ * Die Originalsprache steht in `original`; alle anderen Sprachfassungen gelten als Übersetzung.
  */
-export const quotes: Quote[] = [...antiqueQuotes, ...kantQuotes, ...nietzscheQuotes, ...camusQuotes];
+export const quotes: QuoteEntry[] = [...antiqueQuotes, ...kantQuotes, ...nietzscheQuotes, ...camusQuotes];

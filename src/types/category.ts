@@ -1,4 +1,4 @@
-import type { ContentBase, Slug } from "./common";
+import type { ContentBase, EditorialInfo, Localized, Slug } from "./common";
 
 /**
  * Art eines Themenbereichs:
@@ -7,9 +7,9 @@ import type { ContentBase, Slug } from "./common";
  */
 export type CategoryKind = "era" | "field";
 
-export interface Category extends ContentBase {
+/** Übersetzbare Texte eines Themenbereichs. */
+export interface CategoryText {
   title: string;
-  kind: CategoryKind;
   /** Zeitliche Einordnung, nur bei Epochen (z. B. „ca. 600 v. Chr. – 529 n. Chr.“). */
   period?: string;
   /** Leitfrage, die den Themenbereich in einem Satz eröffnet. */
@@ -18,8 +18,20 @@ export interface Category extends ContentBase {
   summary: string;
   /** Ausführliche Einführung, ein Eintrag pro Absatz. */
   introduction: string[];
-  /** Sortierreihenfolge innerhalb der jeweiligen Art (aufsteigend). */
-  order: number;
+  editorial: EditorialInfo;
 }
 
-export type CategorySlug = Slug;
+/** Gespeicherte Form (in `src/content/categories`). */
+export interface CategoryEntry {
+  slug: Slug;
+  kind: CategoryKind;
+  /** Sortierreihenfolge innerhalb der jeweiligen Art (aufsteigend). */
+  order: number;
+  text: Localized<CategoryText>;
+}
+
+/** Aufgelöste Form für eine Sprache (Rückgabe von `src/data/categories.ts`). */
+export interface Category extends ContentBase, Omit<CategoryText, "editorial"> {
+  kind: CategoryKind;
+  order: number;
+}

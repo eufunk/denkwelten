@@ -2,24 +2,27 @@ import Link from "next/link";
 
 import { Container } from "@/components/ui/container";
 import { Ornament } from "@/components/ui/ornament";
-import { mainNavigation, siteConfig } from "@/lib/site";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { getNavigation } from "@/lib/navigation";
+import { siteConfig } from "@/lib/site";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const locale = await getLocale();
+  const dict = await getDictionary(locale);
+  const items = getNavigation(locale, dict);
+
   return (
     <footer className="mt-32 border-t border-line bg-paper-deep/60">
       <Container className="py-16">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
           <div className="max-w-md">
             <p className="font-display text-3xl font-semibold">{siteConfig.name}</p>
-            <p className="mt-4 leading-relaxed text-ink-soft">
-              Ein Ort zum Nachdenken: über die großen Fragen, die Menschen seit jeher bewegen – und über die
-              Antworten, die sie darauf gefunden haben.
-            </p>
+            <p className="mt-4 leading-relaxed text-ink-soft">{dict.footer.about}</p>
           </div>
-          <nav aria-label="Fußzeilennavigation">
-            <p className="eyebrow mb-4">Entdecken</p>
+          <nav aria-label={dict.nav.footerLabel}>
+            <p className="eyebrow mb-4">{dict.footer.explore}</p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {mainNavigation.map((item) => (
+              {items.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="link-quiet text-ink-soft hover:text-ink">
                     {item.label}
@@ -34,9 +37,9 @@ export function SiteFooter() {
 
         <div className="flex flex-col gap-2 text-sm text-muted sm:flex-row sm:justify-between">
           <p>
-            © {siteConfig.name} · seit {siteConfig.since}
+            © {siteConfig.name} · {dict.footer.since(siteConfig.since)}
           </p>
-          <p>Alle Zitate mit Quellenangabe. Redaktionelle Texte sind gekennzeichnet.</p>
+          <p>{dict.footer.note}</p>
         </div>
       </Container>
     </footer>

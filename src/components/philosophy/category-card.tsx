@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import type { Category } from "@/types";
 
+import { getDictionary } from "@/i18n/server";
+import { localizePath } from "@/i18n/paths";
 import { cn } from "@/lib/cn";
 
 interface CategoryCardProps {
@@ -12,12 +14,13 @@ interface CategoryCardProps {
 }
 
 /** Karte eines Themenbereichs mit Leitfrage. */
-export function CategoryCard({ category, meta, className }: CategoryCardProps) {
+export async function CategoryCard({ category, meta, className }: CategoryCardProps) {
+  const dict = await getDictionary(category.locale);
   return (
     <article className={cn("group relative flex h-full flex-col border-t border-line pt-6", className)}>
-      <p className="eyebrow mb-3">{category.kind === "era" ? (category.period ?? "Epoche") : "Disziplin"}</p>
+      <p className="eyebrow mb-3">{category.kind === "era" ? (category.period ?? dict.content.era) : dict.content.field}</p>
       <h3 className="text-3xl leading-tight font-medium transition-colors group-hover:text-accent">
-        <Link href={`/philosophie/${category.slug}`} className="after:absolute after:inset-0">
+        <Link href={localizePath(category.locale, `/philosophie/${category.slug}`)} className="after:absolute after:inset-0">
           {category.title}
         </Link>
       </h3>

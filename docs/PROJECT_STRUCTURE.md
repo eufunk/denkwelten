@@ -12,17 +12,18 @@ Dieses Dokument beschreibt jeden Ordner und jede wichtige Datei von Denkwelten. 
 | ----------------- | ------------------------ | ---------------------------------------- | ------------------------------- |
 | Inhalt            | `src/content/`           | *Was* wird veröffentlicht?               | `types/`                        |
 | Datenzugriff      | `src/data/`              | *Wie* kommen Inhalte zur Seite?          | `content/`, `types/`            |
-| Seiten            | `src/app/`               | *Welche* Inhalte erscheinen *wo*?        | `data/`, `components/`, `lib/`  |
-| Darstellung       | `src/components/`        | *Wie* sieht ein Inhalt aus?              | `components/`, `lib/`, `hooks/`, `types/` |
+| Seiten            | `src/app/`               | *Welche* Inhalte erscheinen *wo*?        | `data/`, `components/`, `lib/`, `i18n/` |
+| Darstellung       | `src/components/`        | *Wie* sieht ein Inhalt aus?              | `components/`, `lib/`, `hooks/`, `types/`, `i18n/` |
 
-Querschnitt: `src/types/` (Datenmodell), `src/lib/` (reine Hilfsfunktionen und Konfiguration), `src/hooks/` (Client-Logik).
+Querschnitt: `src/types/` (Datenmodell), `src/i18n/` (Sprachen und Wörterbücher), `src/lib/` (reine Hilfsfunktionen und Konfiguration), `src/hooks/` (Client-Logik).
 
 **Regeln:**
 
-- Komponenten importieren **nie** aus `content/` oder `data/`. Sie erhalten Daten ausschließlich über Props.
+- Komponenten importieren **nie** aus `content/` oder `data/`. Inhalte erhalten sie ausschließlich über Props. Oberflächentexte holen Server Components aus dem Wörterbuch (`getDictionary()`), Client Components bekommen sie als Props.
 - Nur `data/` liest aus `content/`.
 - `lib/` enthält keine React-Komponenten. `components/` enthält keine allgemeinen Hilfsfunktionen.
-- Texte für Inhalte (Biografien, Essays, Zitate) stehen nur in `content/`. Seitentexte wie Einleitungen und die „Über uns“-Seite stehen in der jeweiligen Seite unter `app/`.
+- Texte für Inhalte (Biografien, Essays, Zitate) stehen nur in `content/`. Alle übrigen Texte (Navigation, Überschriften, Seiteneinleitungen, „Über uns“) stehen in den Wörterbüchern unter `src/i18n/dictionaries/`. In `app/` und `components/` steht kein sichtbarer Text.
+- Interne Links entstehen immer über `localizePath(locale, path)`.
 
 ---
 
@@ -60,33 +61,40 @@ Die `.gitkeep`-Dateien halten die leeren Ordner im Repository.
 
 ---
 
+## `src/proxy.ts`: Sprachweiterleitung
+
+Leitet Aufrufe ohne Sprachpräfix um (`/zitate` → `/ru/zitate`): zuerst nach dem Cookie `denkwelten-locale`, dann nach `Accept-Language`, sonst auf Deutsch. Siehe [ARCHITECTURE.md, Abschnitt 9](ARCHITECTURE.md#9-mehrsprachigkeit).
+
+---
+
 ## `src/app/`: Routing, Seiten, Metadaten
 
-Jeder Ordner mit einer `page.tsx` ist eine Route. Dynamische Segmente stehen in eckigen Klammern.
+Jeder Ordner mit einer `page.tsx` ist eine Route. Dynamische Segmente stehen in eckigen Klammern. Alle Seiten liegen unter `[lang]/`; die Tabelle zeigt die Routen ohne Präfix, tatsächlich lauten sie `/de/…`, `/en/…` und `/ru/…`.
 
-| Datei / Ordner                     | Route / Zweck                                                                                                   |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `layout.tsx`                       | Root-Layout: `<html lang="de">`, Schriften, Theme-Skript, Skip-Link, Header, `<main>` und Footer. Setzt globale Metadaten (Titel-Template, `metadataBase`, Open Graph) und den Viewport. |
-| `globals.css`                      | Designsystem: Farb-Tokens (hell/dunkel), Schriftzuordnung, Animationen, Basisstile und typografische Utilities (`eyebrow`, `measure`, `dropcap`, `link-quiet`). |
-| `page.tsx`                         | `/`, Startseite: Leitsatz, ausgewählte Artikel, Themenwelten, Porträts, Zitate, aktuelle Beiträge, JSON-LD `WebSite`. |
-| `philosophie/page.tsx`             | `/philosophie`: Epochen und Disziplinen mit der Anzahl zugeordneter Inhalte.                                    |
-| `philosophie/[slug]/page.tsx`      | `/philosophie/antike` usw.: Einführung, zugeordnete Philosophen, Beiträge und Zitate, verwandte Bereiche.       |
-| `philosophen/page.tsx`             | `/philosophen`: alle Porträts in chronologischer Reihenfolge.                                                   |
-| `philosophen/[slug]/page.tsx`      | `/philosophen/platon` usw.: Steckbrief, Leben, zentrale Gedanken, Werke, Zitate, Beiträge, JSON-LD `Person`.   |
-| `gedanken/page.tsx`                | `/gedanken`: alle Artikel, Kategorien mit Anzahl, Schlagwörter.                                                 |
-| `gedanken/[slug]/page.tsx`         | `/gedanken/sisyphos-gluecklich` usw.: Artikelansicht, Quellen, verwandte Artikel, JSON-LD `Article`.            |
-| `zitate/page.tsx`                  | `/zitate`: Zitate nach Philosoph gruppiert, mit Sprungnavigation.                                               |
-| `ueber-uns/page.tsx`               | `/ueber-uns`: Idee, Ziele, Grundsätze.                                                                          |
-| `not-found.tsx`                    | 404-Seite.                                                                                                      |
-| `sitemap.ts`                       | `/sitemap.xml`, wird aus allen Inhalten erzeugt.                                                                |
-| `robots.ts`                        | `/robots.txt` mit Verweis auf die Sitemap.                                                                      |
-| `opengraph-image.tsx`              | Standard-Vorschaubild (1200 × 630) für soziale Netzwerke.                                                       |
-| `icon.svg`                         | Favicon.                                                                                                        |
+| Datei / Ordner                        | Route / Zweck                                                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `[lang]/layout.tsx`                   | Root-Layout: `<html lang>`, Schriften (inkl. Kyrillisch), Theme-Skript, Skip-Link, Header, `<main>` und Footer. `generateStaticParams()` liefert die Sprachen; `generateMetadata()` setzt Titel-Template, `metadataBase` und Open Graph je Sprache. |
+| `[lang]/page.tsx`                     | Startseite: Leitsatz, ausgewählte Artikel, Themenwelten, Porträts, Zitate, aktuelle Beiträge, JSON-LD `WebSite`. |
+| `[lang]/philosophie/page.tsx`         | `/philosophie`: Epochen und Disziplinen mit der Anzahl zugeordneter Inhalte.                                    |
+| `[lang]/philosophie/[slug]/page.tsx`  | `/philosophie/antike` usw.: Einführung, zugeordnete Philosophen, Beiträge und Zitate, verwandte Bereiche.       |
+| `[lang]/philosophen/page.tsx`         | `/philosophen`: alle Porträts in chronologischer Reihenfolge.                                                   |
+| `[lang]/philosophen/[slug]/page.tsx`  | `/philosophen/platon` usw.: Steckbrief, Leben, zentrale Gedanken, Werke, Zitate, Beiträge, JSON-LD `Person`.   |
+| `[lang]/gedanken/page.tsx`            | `/gedanken`: alle Artikel, Kategorien mit Anzahl, Schlagwörter.                                                 |
+| `[lang]/gedanken/[slug]/page.tsx`     | `/gedanken/sisyphos-gluecklich` usw.: Artikelansicht, Quellen, verwandte Artikel, JSON-LD `Article`.            |
+| `[lang]/zitate/page.tsx`              | `/zitate`: Zitate nach Philosoph gruppiert, mit Sprungnavigation.                                               |
+| `[lang]/ueber-uns/page.tsx`           | `/ueber-uns`: Idee, Ziele, Grundsätze.                                                                          |
+| `[lang]/[...rest]/page.tsx`           | Fängt unbekannte Pfade ab und löst die sprachspezifische 404-Seite aus.                                         |
+| `[lang]/not-found.tsx`                | 404-Seite in der jeweiligen Sprache.                                                                            |
+| `[lang]/opengraph-image.tsx`          | Vorschaubild (1200 × 630) je Sprache. Liest die Sprache aus `params`, da `next/root-params` in Bildrouten nicht verfügbar ist. |
+| `globals.css`                         | Designsystem: Farb-Tokens (hell/dunkel), Schriftzuordnung, Animationen, Basisstile und typografische Utilities (`eyebrow`, `measure`, `dropcap`, `link-quiet`). |
+| `sitemap.ts`                          | `/sitemap.xml`: jede Seite in jeder Sprache, mit hreflang-Alternativen.                                         |
+| `robots.ts`                           | `/robots.txt` mit Verweis auf die Sitemap.                                                                      |
+| `icon.svg`                            | Favicon.                                                                                                        |
 
-Dynamische Seiten exportieren:
+Seiten lesen die Sprache mit `getLocale()` und exportieren:
 
-- `generateStaticParams()`: alle bekannten Slugs. Diese Seiten werden beim Build vorgerendert.
-- `generateMetadata()`: Titel, Beschreibung, Canonical und Open Graph über `createPageMetadata()`.
+- `generateStaticParams()` (dynamische Seiten): alle bekannten Slugs über `get*Slugs()`. Zusammen mit den Sprachen aus dem Layout werden alle Kombinationen beim Build vorgerendert.
+- `generateMetadata()`: Titel, Beschreibung, Canonical, hreflang und Open Graph über `createPageMetadata({ locale, … })`.
 
 ---
 
@@ -98,7 +106,7 @@ Die Komponenten sind nach **fachlichem Bereich** gruppiert, nicht nach technisch
 
 | Datei              | Komponente     | Zweck                                                         |
 | ------------------ | -------------- | ------------------------------------------------------------- |
-| `site-header.tsx`  | `SiteHeader`   | Fixierter Kopfbereich mit Wortmarke, Navigation, Theme-Schalter. |
+| `site-header.tsx`  | `SiteHeader`   | Fixierter Kopfbereich mit Wortmarke, Navigation, Sprachumschalter, Theme-Schalter. |
 | `site-footer.tsx`  | `SiteFooter`   | Fußbereich mit Kurzbeschreibung und Navigation.               |
 | `page-header.tsx`  | `PageHeader`   | Einleitender Kopf einer Unterseite (Überzeile, Titel, Lead, Breadcrumbs). |
 | `skip-link.tsx`    | `SkipLink`     | „Zum Inhalt springen“ für Tastatur und Screenreader.           |
@@ -110,12 +118,13 @@ Die Komponenten sind nach **fachlichem Bereich** gruppiert, nicht nach technisch
 | `main-nav.tsx`    | `MainNav`   | Horizontale Navigation ab der Breite `lg`.                         |
 | `mobile-nav.tsx`  | `MobileNav` | Ausklappmenü für kleinere Bildschirme (Client, Escape schließt).   |
 | `nav-link.tsx`    | `NavLink`   | Link mit `aria-current="page"` für die aktive Seite (Client).       |
+| `language-switcher.tsx` | `LanguageSwitcher` | `DE · EN · RU`: wechselt zur selben Seite in einer anderen Sprache und speichert die Wahl im Cookie (Client). |
 
-Die Navigationspunkte selbst stehen in `src/lib/site.ts`.
+Die Navigationspunkte stehen in `src/lib/site.ts` (Schlüssel und Pfad), ihre Bezeichnungen im Wörterbuch; `src/lib/navigation.ts` fügt beides zusammen.
 
 ### `home/`: Abschnitte der Startseite
 
-`home-hero.tsx`, `featured-articles.tsx`, `category-showcase.tsx`, `featured-philosophers.tsx`, `quote-highlights.tsx`, `latest-articles.tsx`: jeweils ein Abschnitt. Sie sind rein darstellend, die Daten lädt `app/page.tsx`.
+`home-hero.tsx`, `featured-articles.tsx`, `category-showcase.tsx`, `featured-philosophers.tsx`, `quote-highlights.tsx`, `latest-articles.tsx`: jeweils ein Abschnitt. Die Inhalte lädt `app/[lang]/page.tsx`, die Überschriften kommen aus dem Wörterbuch (`home`).
 
 ### `philosophy/`: Themenbereiche
 
@@ -159,18 +168,32 @@ Die Navigationspunkte selbst stehen in `src/lib/site.ts`.
 
 ---
 
+## `src/i18n/`: Sprachen
+
+| Datei                    | Zweck                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `config.ts`              | `locales` (`de`, `en`, `ru`), `defaultLocale`, Cookie-Name, Sprachnamen, `Intl`- und Open-Graph-Locales, Anführungszeichen, `translate()` für sprachneutrale oder übersetzte Werte. |
+| `server.ts`              | `getLocale()` (über `next/root-params`) und `getDictionary()`. Nur serverseitig nutzbar.         |
+| `paths.ts`               | `localizePath(locale, path)` und `switchLocalePath(pathname, locale)`.                           |
+| `plural.ts`              | `plural()` mit `Intl.PluralRules` (Russisch: `one` / `few` / `many`).                            |
+| `dictionaries/de.ts`     | Deutsches Wörterbuch, die Referenz. Definiert den Typ `Dictionary`.                              |
+| `dictionaries/en.ts`, `ru.ts` | Englisch und Russisch, typisiert als `Dictionary`.                                          |
+
+---
+
 ## `src/content/`: redaktionelle Inhalte
 
 Inhalte sind typisierte TypeScript-Objekte. Daraus ergeben sich Typprüfung, Autovervollständigung und keine Laufzeit-Parser. Jeder Unterordner hat eine `index.ts`, die alle Einträge registriert.
 
-| Ordner          | Inhalt                                                                                                   |
+| Ordner / Datei  | Inhalt                                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------------------------- |
-| `philosophers/` | Eine Datei pro Philosoph (`sokrates.ts`, `platon.ts`, `aristoteles.ts`, `kant.ts`, `nietzsche.ts`, `camus.ts`). |
-| `articles/`     | Eine Datei pro Artikel, Dateiname gleich dem Slug.                                                       |
-| `quotes/`       | Zitate gruppiert nach Philosoph oder Epoche (`antike.ts`, `kant.ts`, `nietzsche.ts`, `camus.ts`).        |
-| `categories/`   | Alle Themenbereiche in `index.ts`: Epochen (`kind: "era"`) und Disziplinen (`kind: "field"`).            |
+| `philosophers/` | Eine Datei pro Philosoph (`sokrates.ts`, `platon.ts`, `aristoteles.ts`, `kant.ts`, `nietzsche.ts`, `camus.ts`); Texte je Sprache unter `text`. |
+| `articles/`     | Je Sprache ein Ordner (`de/`, `en/`, `ru/`) mit einer Datei pro Artikel; Dateiname gleich dem Slug, in allen Sprachen gleich. |
+| `quotes/`       | Zitate gruppiert nach Philosoph oder Epoche (`antike.ts`, `kant.ts`, `nietzsche.ts`, `camus.ts`): Originalwortlaut plus Fassung je Sprache. |
+| `categories/`   | `eras.ts` (Epochen, `kind: "era"`) und `fields.ts` (Disziplinen, `kind: "field"`), zusammengeführt in `index.ts`. |
+| `editorial.ts`  | Wiederkehrende Kennzeichnungen: `sample` (Beispieltext) und `sampleTranslation` (ungeprüfte Übersetzung). |
 
-Querverweise laufen immer über **Slugs** (z. B. `philosopher: "immanuel-kant"`, `categories: ["ethik"]`). Das entspricht Fremdschlüsseln in einer Datenbank oder Referenzen in einem CMS.
+Querverweise laufen immer über **Slugs** (z. B. `philosopher: "immanuel-kant"`, `categories: ["ethik"]`). Das entspricht Fremdschlüsseln in einer Datenbank oder Referenzen in einem CMS. Slugs sind sprachunabhängig.
 
 ---
 
@@ -178,10 +201,12 @@ Querverweise laufen immer über **Slugs** (z. B. `philosopher: "immanuel-kant"`,
 
 | Datei              | Wichtige Funktionen                                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `articles.ts`      | `getArticles`, `getArticleBySlug`, `getFeaturedArticles`, `getLatestArticles`, `getArticlesByCategory`, `getArticlesByPhilosopher`, `getRelatedArticles`, `getArticleTags` |
-| `philosophers.ts`  | `getPhilosophers`, `getPhilosopherBySlug`, `getFeaturedPhilosophers`, `getPhilosophersBySlugs`, `getPhilosophersByCategory`, `getPhilosopherLinkMap` |
-| `quotes.ts`        | `getQuotes({ philosopher?, category? })`, `getFeaturedQuotes`, `getQuoteById`                                |
-| `categories.ts`    | `getCategories(kind?)`, `getCategoryBySlug`, `getCategoriesBySlugs`, `getCategoryTitleMap`                   |
+| `articles.ts`      | `getArticles`, `getArticleBySlug`, `getFeaturedArticles`, `getLatestArticles`, `getArticlesByCategory`, `getArticlesByPhilosopher`, `getRelatedArticles`, `getArticleTags`, `getArticleSlugs` |
+| `philosophers.ts`  | `getPhilosophers`, `getPhilosopherBySlug`, `getFeaturedPhilosophers`, `getPhilosophersBySlugs`, `getPhilosophersByCategory`, `getPhilosopherLinkMap`, `getPhilosopherSlugs` |
+| `quotes.ts`        | `getQuotes(locale, { philosopher?, category? })`, `getFeaturedQuotes`, `getQuoteById`                        |
+| `categories.ts`    | `getCategories(locale, kind?)`, `getCategoryBySlug`, `getCategoriesBySlugs`, `getCategoryTitleMap`, `getCategorySlugs` |
+
+Bis auf die `get*Slugs()`-Funktionen und `getRelatedArticles(article)` erwarten alle als ersten Parameter die Sprache, z. B. `getPhilosopherBySlug("en", "platon")`. Sie wandeln die gespeicherte, mehrsprachige Form in die aufgelöste Form der gewünschten Sprache um. Beim Laden prüfen `articles.ts` und `quotes.ts`, ob alle Sprachfassungen vollständig und konsistent sind; ein Fehler bricht den Build ab.
 
 Alle Funktionen sind `async`, obwohl sie derzeit synchron lokale Daten lesen. So bleibt ihre Signatur gleich, wenn später eine Datenbank oder ein CMS dahintersteht. Sortierung und Filterung finden **hier** statt, nicht in Seiten oder Komponenten.
 
@@ -191,16 +216,17 @@ Alle Funktionen sind `async`, obwohl sie derzeit synchron lokale Daten lesen. So
 
 | Datei                 | Zweck                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------ |
-| `site.ts`             | `siteConfig` (Name, URL, Beschreibung, Sprache), `mainNavigation`, `absoluteUrl()`.         |
-| `metadata.ts`         | `createPageMetadata()`: einheitliche Metadaten pro Seite.                                  |
+| `site.ts`             | `siteConfig` (Name, URL, Gründungsjahr), `mainNavigation` (Schlüssel und Pfad), `absoluteUrl()`. |
+| `navigation.ts`       | `getNavigation(locale, dict)`: Navigationspunkte mit übersetzten Bezeichnungen und Sprachpräfix. |
+| `metadata.ts`         | `createPageMetadata({ locale, … })`: einheitliche Metadaten pro Seite inkl. hreflang; `languageAlternates()`. |
 | `structured-data.ts`  | JSON-LD-Builder: `websiteJsonLd`, `articleJsonLd`, `philosopherJsonLd`, `breadcrumbJsonLd`. |
-| `format.ts`           | `formatDate`, `formatLifespan`, `formatSource`, `readingTime`, `toRoman`, `pluralize`.     |
+| `format.ts`           | `formatDate`, `formatHistoricalDate`, `formatLifespan` (je mit Sprache), `quote` (Anführungszeichen je Sprache), `formatSource`, `readingTime`, `toRoman`. |
 | `theme.ts`            | Theme-Typ, Speicherschlüssel und Inline-Skript gegen das Aufblitzen des falschen Themes.    |
 | `cn.ts`               | Fügt CSS-Klassen zusammen.                                                                 |
 
 ## `src/types/`: Datenmodell
 
-`common.ts` (Locale, Slug, Quellenangabe, redaktionelle Kennzeichnung), `category.ts`, `philosopher.ts`, `article.ts`, `quote.ts`. `index.ts` exportiert alles gesammelt: `import type { Article } from "@/types"`.
+`common.ts` (Locale, `Localized<T>`, Slug, Quellenangabe, redaktionelle Kennzeichnung), `category.ts`, `philosopher.ts`, `article.ts`, `quote.ts`. Kategorien, Philosophen und Zitate haben je eine gespeicherte Form (`*Entry`, alle Sprachen) und eine aufgelöste Form (eine Sprache). `index.ts` exportiert alles gesammelt: `import type { Article } from "@/types"`.
 
 ## `src/hooks/`: React-Hooks
 
@@ -215,7 +241,8 @@ Alle Funktionen sind `async`, obwohl sie derzeit synchron lokale Daten lesen. So
 | ----------------------- | ------------------------------------------------------------------- |
 | `ARCHITECTURE.md`       | Architekturentscheidungen, Rendering, Designsystem, Erweiterungspfade. |
 | `PROJECT_STRUCTURE.md`  | Dieses Dokument.                                                    |
-| `CONTENT_GUIDELINES.md` | Redaktionelle Richtlinien, Quellen- und Zitierregeln.               |
+| `CONTENT_GUIDELINES.md` | Redaktionelle Richtlinien, Quellen-, Zitier- und Übersetzungsregeln. |
+| `plan/`                 | Arbeitspläne mit Datum, z. B. `2026-12-13-mehrsprachigkeit.md`.     |
 
 ---
 
@@ -228,5 +255,6 @@ Alle Funktionen sind `async`, obwohl sie derzeit synchron lokale Daten lesen. So
 | Funktionen und Variablen| camelCase                         | `getArticleBySlug`                    |
 | Typen                   | PascalCase                        | `Philosopher`, `ArticleBlock`         |
 | Code-Bezeichner         | Englisch                          | `getQuotes`, `isSample`               |
-| Inhalte, UI-Texte, URLs | Deutsch                           | `/gedanken`, „Zentrale Gedanken“      |
+| URL-Segmente und Slugs  | Deutsch, in allen Sprachen gleich | `/en/gedanken`, `/ru/philosophen/platon` |
+| Inhalte, UI-Texte       | je Sprache                        | „Zentrale Gedanken“ / “Central ideas” |
 | Slugs                   | Kleinbuchstaben, Bindestriche, Umlaute umschrieben | `aufklaerung`, `ueber-uns` |

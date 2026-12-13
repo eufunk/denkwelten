@@ -1,6 +1,6 @@
 # Redaktionelle Richtlinien
 
-Denkwelten lebt von Vertrauen. Leserinnen und Leser müssen sich darauf verlassen können, dass ein Zitat wirklich so gesagt wurde und dass Deutung als Deutung erkennbar ist. Diese Richtlinien gelten für alle Inhalte in `src/content/`.
+Denkwelten lebt von Vertrauen. Leserinnen und Leser müssen sich darauf verlassen können, dass ein Zitat wirklich so gesagt wurde und dass Deutung als Deutung erkennbar ist. Diese Richtlinien gelten für alle Inhalte in `src/content/`, in allen drei Sprachen (Deutsch, Englisch, Russisch).
 
 ---
 
@@ -19,10 +19,12 @@ Denkwelten lebt von Vertrauen. Leserinnen und Leser müssen sich darauf verlasse
 
 | Feld        | Anforderung                                                                                     |
 | ----------- | ----------------------------------------------------------------------------------------------- |
-| `source.work` | Werktitel (deutscher Titel; der Originaltitel gehört in `originalTitle`).                      |
-| `source.locator` | **Genaue Stelle** nach der in der Forschung üblichen Zählung (siehe unten).                  |
-| `rendering` | `"original"` für deutschsprachige Originaltexte, `"editorial"` für eigene Übersetzungen.      |
-| `original`  | Bei `"editorial"`: der Wortlaut in der Originalsprache mit Sprachcode (`grc`, `la`, `fr`, `en` …). |
+| `original`  | Wortlaut in der Originalsprache mit Sprachcode (`de`, `grc`, `la`, `fr`, `en` …).               |
+| `source.work` | Werktitel je Sprache (`{ de, en, ru }`) in der dort üblichen Form; der Originaltitel gehört in `originalTitle`. |
+| `source.locator` | **Genaue Stelle** nach der in der Forschung üblichen Zählung (siehe unten). Sprachneutral, außer Bezeichnungen wie „Aph.“ / “Aph.” / «афоризм». |
+| `translations` | Fassung je Sprache. In der Originalsprache bleibt `text` leer, dort wird `original.text` gezeigt. |
+
+Ob ein Zitat als „Originalwortlaut“ oder „Redaktionelle Übersetzung“ erscheint, ergibt sich aus `original.language` und der Anzeigesprache. Ein separates Feld dafür gibt es nicht.
 
 ### Übliche Stellenangaben
 
@@ -43,7 +45,7 @@ Denkwelten lebt von Vertrauen. Leserinnen und Leser müssen sich darauf verlasse
 - **Sprecher beachten.** Sagt eine literarische Figur den Satz (z. B. „der tolle Mensch“ bei Nietzsche oder Sokrates in Platons Dialogen), wird das in `note` vermerkt.
 - **Kürzungen** werden mit `[…]` markiert und in `note` erwähnt.
 - **Rechtschreibung** historischer deutscher Texte darf behutsam modernisiert werden („todt“ → „tot“), Wortlaut und Zeichensetzung bleiben erhalten.
-- **Übersetzungen** aus urheberrechtlich geschützten Ausgaben werden nicht übernommen. Eigene Übersetzungen erhalten `rendering: "editorial"`.
+- **Übersetzungen** aus urheberrechtlich geschützten Ausgaben werden nicht übernommen. Alle Fassungen in `translations` sind eigene, redaktionelle Übersetzungen aus dem Original (nicht aus einer anderen Übersetzung, wo es sich vermeiden lässt).
 - **Urheberrecht:** Bei Autorinnen und Autoren, die vor weniger als 70 Jahren gestorben sind, sind nur kurze Zitate im Rahmen des Zitatrechts zulässig (§ 51 UrhG): mit Quellenangabe und eingebettet in einen eigenen Zusammenhang.
 
 ---
@@ -80,20 +82,40 @@ editorial: {
 
 - `isSample: true`: Der Text wurde redaktionell als Beispiel- oder Starterinhalt formuliert. Die Seite zeigt automatisch einen Hinweis an.
 - `isSample: false`: regulärer, geprüfter Inhalt.
+- `unreviewedTranslation: true`: Die Sprachfassung ist eine Übersetzung, die noch nicht muttersprachlich geprüft ist. Die Seite zeigt einen Hinweis an. Nach der Prüfung wird das Feld entfernt.
 
-Alle mitgelieferten Profile, Artikel und Themeneinführungen sind redaktionell formulierte Beispieltexte und entsprechend gekennzeichnet. Die Zitate selbst sind Originaltexte oder gekennzeichnete Übersetzungen mit Stellenangabe.
+Für Philosophen und Kategorien stehen in `src/content/editorial.ts` die Kürzel `sample` und `sampleTranslation` bereit.
+
+Alle mitgelieferten Profile, Artikel und Themeneinführungen sind redaktionell formulierte Beispieltexte und entsprechend gekennzeichnet. Alle englischen und russischen Fassungen tragen zusätzlich `unreviewedTranslation: true`. Die Zitate selbst sind Originaltexte oder gekennzeichnete Übersetzungen mit Stellenangabe.
 
 ## 6. Sprache und Stil
 
-- Deutsch, neue Rechtschreibung, typografische Anführungszeichen („…“ und ‚…‘), Gedankenstrich (–)
+**Deutsch**
+
+- Neue Rechtschreibung, typografische Anführungszeichen („…“ und ‚…‘), Gedankenstrich (–)
 - Werktitel in Fließtexten in Anführungszeichen, in Listen ohne
 - Jahreszahlen vor Christus mit „v. Chr.“; „n. Chr.“ nur, wenn es zur Unterscheidung nötig ist
 - Geschlechtergerechte Sprache, wo es den Lesefluss nicht stört („Leserinnen und Leser“)
+
+**Englisch**
+
+- Britische Rechtschreibung (`modernise`, `judgement`), passend zum Datumsformat `en-GB`
+- Anführungszeichen “…” und ‘…’, Gedankenstrich mit Leerzeichen (–)
+- Jahreszahlen vor Christus mit „BC“, ungefähre Angaben mit „c.“
+
+**Russisch**
+
+- Anführungszeichen «…», innen „…“; Gedankenstrich (–)
+- Jahreszahlen vor Christus mit „до н. э.“, ungefähre Angaben mit „ок.“
+- Namen in der üblichen russischen Schreibweise (Сократ, Иммануил Кант, Альбер Камю), Werktitel nach den eingeführten russischen Übersetzungen
+
+Die Anführungszeichen für ganze Zitate setzt die Darstellung automatisch (`quote()` in `src/lib/format.ts`). Im Text der Zitate stehen deshalb keine äußeren Anführungszeichen.
 
 ## 7. Slugs
 
 - Kleinbuchstaben, Wörter durch Bindestriche getrennt
 - Umlaute umschreiben: ä → ae, ö → oe, ü → ue, ß → ss
+- Slugs sind **in allen Sprachen gleich** und werden aus dem deutschen Namen bzw. Titel gebildet
 - Philosophen: üblicher Name (`sokrates`, `immanuel-kant`)
 - Artikel: aus dem Titel abgeleitet, ohne Füllwörter am Anfang
 - **Einmal veröffentlichte Slugs werden nicht mehr geändert**, weil sie Teil der URL sind. Falls es doch nötig ist, wird eine Weiterleitung in `next.config.ts` (`redirects`) eingerichtet.
@@ -113,3 +135,16 @@ Alle mitgelieferten Profile, Artikel und Themeneinführungen sind redaktionell f
 | `bewusstsein-und-identitaet` | Bewusstsein und Identität     | Disziplin |
 | `gesellschaft-und-politik`   | Gesellschaft und Politik      | Disziplin |
 | `sinn-des-lebens`            | Sinn des Lebens               | Disziplin |
+
+## 9. Übersetzungen
+
+Deutsch ist die Ausgangssprache. Englische und russische Fassungen werden aus dem Deutschen übertragen; Zitate werden aus der Originalsprache übersetzt.
+
+1. **Vollständigkeit:** Jeder Inhalt existiert in allen drei Sprachen. TypeScript und die Prüfungen in `src/data/` verhindern, dass eine Fassung fehlt.
+2. **Gleiche Fakten:** Daten, Zuordnungen, Quellen und Stellenangaben sind in allen Sprachen identisch. Nur Formulierungen werden übertragen.
+3. **Sinngemäß, nicht wörtlich:** Ein Essay soll in jeder Sprache wie ein eigenständiger Text lesbar sein. Wortspiele und Redewendungen werden sinngemäß ersetzt. Ein Beispiel ist der Artikel „Eine Schwalbe macht noch keinen Frühling“: Im Englischen heißt er “One Swallow Does Not Make a Spring”, im Russischen «Одна ласточка весны не делает».
+4. **Fachbegriffe** in der in der jeweiligen Sprache eingeführten Form (z. B. „kategorischer Imperativ“ / “categorical imperative” / «категорический императив»).
+5. **Werktitel** in der eingeführten Übersetzung; gibt es keine, wird der Originaltitel genannt.
+6. **Kennzeichnung:** Neue Übersetzungen erhalten `unreviewedTranslation: true`. Die Markierung wird erst nach muttersprachlicher Prüfung entfernt.
+7. **Prüfung vor Veröffentlichung:** Die muttersprachliche Prüfung achtet besonders auf Fachterminologie, die Übertragung der Zitate und die Werktitel.
+

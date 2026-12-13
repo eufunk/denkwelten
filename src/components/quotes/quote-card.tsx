@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { localizePath } from "@/i18n/paths";
+import { quote as quoted } from "@/lib/format";
 import type { Philosopher, Quote } from "@/types";
 
 import { QuoteSource } from "./quote-source";
@@ -20,7 +22,7 @@ export function QuoteCard({ quote, philosopher }: QuoteCardProps) {
       data-categories={quote.categories.join(" ")}
     >
       <blockquote lang={quote.locale} className="font-display text-2xl leading-snug md:text-[1.7rem]">
-        <p>„{quote.text}“</p>
+        <p>{quoted(quote.text, quote.locale)}</p>
       </blockquote>
 
       {quote.original ? (
@@ -31,7 +33,7 @@ export function QuoteCard({ quote, philosopher }: QuoteCardProps) {
 
       <figcaption className="mt-auto flex flex-col gap-1 pt-6">
         {philosopher ? (
-          <Link href={`/philosophen/${philosopher.slug}`} className="link-quiet self-start font-semibold text-ink">
+          <Link href={localizePath(quote.locale, `/philosophen/${philosopher.slug}`)} className="link-quiet self-start font-semibold text-ink">
             {philosopher.name}
           </Link>
         ) : null}

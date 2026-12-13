@@ -1,14 +1,18 @@
 import Link from "next/link";
 
+import { getDictionary } from "@/i18n/server";
+
 export interface BreadcrumbItem {
   name: string;
+  /** Sprachpräfixierter Pfad. */
   path: string;
 }
 
 /** Brotkrumennavigation. Das letzte Element ist die aktuelle Seite. */
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export async function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+  const dict = await getDictionary();
   return (
-    <nav aria-label="Brotkrumennavigation" className="mb-8">
+    <nav aria-label={dict.ui.breadcrumbs} className="mb-8">
       <ol className="flex flex-wrap items-center gap-2 text-sm text-muted">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

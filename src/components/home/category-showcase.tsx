@@ -1,3 +1,5 @@
+import { localizePath } from "@/i18n/paths";
+import { getDictionary, getLocale } from "@/i18n/server";
 import type { Category } from "@/types";
 
 import { CategoryCard } from "@/components/philosophy/category-card";
@@ -11,19 +13,21 @@ interface CategoryShowcaseProps {
 }
 
 /** Epochen als Zeitleiste und Grundfragen als Raster. */
-export function CategoryShowcase({ eras, fields }: CategoryShowcaseProps) {
+export async function CategoryShowcase({ eras, fields }: CategoryShowcaseProps) {
+  const locale = await getLocale();
+  const { home: t } = await getDictionary(locale);
   return (
     <Container as="section" aria-labelledby="themenwelten" className="py-16 md:py-20">
       <SectionHeading
         id="themenwelten"
         numeral={2}
-        eyebrow="Themenwelten"
-        title="Von der Antike bis zur Gegenwart"
-        description="Philosophie lässt sich historisch erkunden – oder entlang der Fragen, die sie bis heute antreiben."
-        action={{ href: "/philosophie", label: "Alle Themen" }}
+        eyebrow={t.categories.eyebrow}
+        title={t.categories.title}
+        description={t.categories.description}
+        action={{ href: localizePath(locale, "/philosophie"), label: t.categories.action }}
       />
       <EraTimeline eras={eras} />
-      <h3 className="eyebrow mt-20 mb-8 font-serif">Grundfragen und Disziplinen</h3>
+      <h3 className="eyebrow mt-20 mb-8 font-serif">{t.categories.fieldsHeading}</h3>
       <ul className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((field) => (
           <li key={field.slug}>

@@ -1,14 +1,24 @@
-import type { ContentBase, Slug } from "./common";
+import type { ContentBase, EditorialInfo, Localized, Slug } from "./common";
 
 /**
- * Ein historisches Datum mit Anzeige- und Sortierwert.
- * `year` ist negativ für Jahre vor Christus.
+ * Gespeichertes historisches Datum. `year` ist negativ für Jahre vor Christus.
+ * Die Anzeigeform (z. B. „um 469 v. Chr.“ / „c. 469 BC“) wird pro Sprache erzeugt.
  */
+export interface HistoricalDateEntry {
+  year: number;
+  /** Zweites mögliches Jahr bei unsicherer Datierung (z. B. 428/427 v. Chr.). */
+  altYear?: number;
+  /** Ungefähre Angabe („um“). */
+  circa?: boolean;
+  /** ISO-Datum (YYYY-MM-DD), sofern der genaue Tag gesichert ist. */
+  isoDate?: string;
+}
+
+/** Aufgelöstes historisches Datum. */
 export interface HistoricalDate {
   year: number;
-  /** Anzeigeform, z. B. „um 469 v. Chr.“ oder „22. April 1724“. */
+  /** Anzeigeform in der jeweiligen Sprache. */
   label: string;
-  /** ISO-Datum (YYYY-MM-DD), sofern der genaue Tag gesichert ist. Für strukturierte Daten. */
   isoDate?: string;
   place?: string;
 }
@@ -16,7 +26,7 @@ export interface HistoricalDate {
 export interface PhilosopherWork {
   title: string;
   originalTitle?: string;
-  /** Entstehungs- oder Erscheinungsjahr als Anzeigetext (z. B. „1781“, „um 375 v. Chr.“). */
+  /** Entstehungs- oder Erscheinungsjahr als Anzeigetext (z. B. „1781“). */
   year?: string;
 }
 
@@ -25,12 +35,11 @@ export interface KeyIdea {
   text: string;
 }
 
-export interface Philosopher extends ContentBase {
+/** Übersetzbare Texte eines Philosophenprofils. */
+export interface PhilosopherText {
   name: string;
-  /** Vollständiger oder originalsprachlicher Name, falls abweichend. */
-  fullName?: string;
-  born: HistoricalDate;
-  died: HistoricalDate;
+  birthPlace?: string;
+  deathPlace?: string;
   /** Philosophische Ausrichtung in wenigen Worten. */
   orientation: string;
   /** Ein Satz, der den Denker charakterisiert (für Karten und Meta-Beschreibungen). */
@@ -39,15 +48,40 @@ export interface Philosopher extends ContentBase {
   biography: string[];
   keyIdeas: KeyIdea[];
   works: PhilosopherWork[];
-  /**
-   * Überschrift der Werkliste. Standard: „Wichtige Werke“.
-   * Nützlich z. B. bei Sokrates, der selbst nichts schriftlich hinterlassen hat.
-   */
+  /** Überschrift der Werkliste, falls abweichend vom Standard („Wichtige Werke“). */
   worksHeading?: string;
+  editorial: EditorialInfo;
+}
+
+/** Gespeicherte Form (in `src/content/philosophers`). */
+export interface PhilosopherEntry {
+  slug: Slug;
+  /** Name in Originalschrift oder vollständiger Originalname (z. B. „Σωκράτης“). */
+  originalName?: string;
+  born: HistoricalDateEntry;
+  died: HistoricalDateEntry;
   /** Primäre Epoche/Strömung (Slug einer Kategorie der Art `era`). */
   era: Slug;
   /** Weitere zugeordnete Themenbereiche (Epochen oder Disziplinen). */
   categories: Slug[];
   /** Auf der Startseite hervorheben. */
+  featured?: boolean;
+  text: Localized<PhilosopherText>;
+}
+
+/** Aufgelöste Form für eine Sprache (Rückgabe von `src/data/philosophers.ts`). */
+export interface Philosopher extends ContentBase {
+  name: string;
+  fullName?: string;
+  born: HistoricalDate;
+  died: HistoricalDate;
+  orientation: string;
+  summary: string;
+  biography: string[];
+  keyIdeas: KeyIdea[];
+  works: PhilosopherWork[];
+  worksHeading?: string;
+  era: Slug;
+  categories: Slug[];
   featured?: boolean;
 }
