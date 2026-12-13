@@ -4,6 +4,7 @@ import type { Dictionary } from "./de";
 /** English dictionary. Structure must match `de.ts`. */
 export const en: Dictionary = {
   site: {
+    nameTranslation: "Worlds of Thought",
     tagline: "A Magazine for Philosophy",
     description:
       "Denkwelten is a digital magazine for philosophy, knowledge and insight – with essays, portraits of philosophers, thematic worlds and properly sourced quotations.",
@@ -69,7 +70,7 @@ export const en: Dictionary = {
   home: {
     eyebrow: "Philosophy · Knowledge · Insight",
     intro:
-      "A magazine for everyone who questions what seems self-evident. We explore the great questions of life, the movements of philosophy and the thoughts of the people who shaped them.",
+      "A magazine for everyone who enjoys asking questions and thinking things through. We explore the great questions of life, the movements of philosophy and the thoughts of the people who shaped them.",
     ctaPrimary: "Read the essays",
     ctaSecondary: "Explore the themes",
     motto: "Guiding thought",

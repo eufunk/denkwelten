@@ -41,7 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd data={websiteJsonLd(locale, dict.site.description)} />
+      <JsonLd data={websiteJsonLd(locale, dict.site.description, dict.site.nameTranslation)} />
       <HomeHero motto={motto} mottoAuthor={philosopherLinks[motto.philosopher]} />
       <FeaturedArticles articles={featured} categoryTitles={categoryTitles} />
       <CategoryShowcase eras={eras} fields={fields} />

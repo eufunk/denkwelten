@@ -16,7 +16,12 @@ export async function SiteFooter() {
       <Container className="py-16">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
           <div className="max-w-md">
-            <p className="font-display text-3xl font-semibold">{siteConfig.name}</p>
+            <p className="font-display text-3xl font-semibold">
+              {siteConfig.name}
+              {dict.site.nameTranslation ? (
+                <span className="ml-3 text-xl font-normal text-muted italic">{dict.site.nameTranslation}</span>
+              ) : null}
+            </p>
             <p className="mt-4 leading-relaxed text-ink-soft">{dict.footer.about}</p>
           </div>
           <nav aria-label={dict.nav.footerLabel}>

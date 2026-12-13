@@ -15,7 +15,9 @@ interface HomeHeroProps {
 
 export async function HomeHero({ motto, mottoAuthor }: HomeHeroProps) {
   const locale = await getLocale();
-  const { home: t } = await getDictionary(locale);
+  const dict = await getDictionary(locale);
+  const t = dict.home;
+  const nameTranslation = dict.site.nameTranslation;
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden">
       <Container className="grid items-center gap-16 pt-14 pb-20 md:pt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-20 lg:pb-28">
@@ -23,6 +25,11 @@ export async function HomeHero({ motto, mottoAuthor }: HomeHeroProps) {
           <p className="eyebrow mb-6">{t.eyebrow}</p>
           <h1 id="hero-title" className="text-6xl leading-[0.95] font-medium tracking-tight sm:text-7xl md:text-8xl">
             Denk<span className="text-accent italic">welten</span>
+            {nameTranslation ? (
+              <span className="mt-4 block font-display text-2xl tracking-normal text-ink-soft italic md:text-3xl">
+                {nameTranslation}
+              </span>
+            ) : null}
           </h1>
           <p className="mt-8 max-w-xl text-xl leading-relaxed text-ink-soft md:text-[1.4rem]">
             {t.intro}

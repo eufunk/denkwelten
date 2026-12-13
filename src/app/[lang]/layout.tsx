@@ -38,7 +38,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
-      default: `${siteConfig.name} – ${dict.site.tagline}`,
+      default: dict.site.nameTranslation
+        ? `${siteConfig.name} – ${dict.site.nameTranslation}`
+        : `${siteConfig.name} – ${dict.site.tagline}`,
       template: `%s · ${siteConfig.name}`,
     },
     description: dict.site.description,

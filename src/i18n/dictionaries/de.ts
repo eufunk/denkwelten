@@ -6,6 +6,8 @@ import { plural } from "../plural";
  */
 export const de = {
   site: {
+    /** Übersetzung des Markennamens; im Deutschen leer, da „Denkwelten“ selbst deutsch ist. */
+    nameTranslation: "",
     tagline: "Ein Magazin für Philosophie",
     description:
       "Denkwelten ist ein digitales Magazin für Philosophie, Wissen und Erkenntnis – mit Essays, Philosophenporträts, Themenwelten und belegten Zitaten.",
@@ -71,7 +73,7 @@ export const de = {
   home: {
     eyebrow: "Philosophie · Wissen · Erkenntnis",
     intro:
-      "Ein Magazin für alle, die das Selbstverständliche befragen. Wir erkunden die großen Fragen des Lebens, die Strömungen der Philosophie und die Gedanken der Menschen, die sie geprägt haben.",
+      "Ein Magazin für alle, die gerne hinterfragen und weiterdenken. Wir erkunden die großen Fragen des Lebens, die Strömungen der Philosophie und die Gedanken der Menschen, die sie geprägt haben.",
     ctaPrimary: "Gedanken lesen",
     ctaSecondary: "Themenwelten entdecken",
     motto: "Leitsatz",

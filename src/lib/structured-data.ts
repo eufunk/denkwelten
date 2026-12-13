@@ -17,11 +17,12 @@ const publisher = {
   url: siteConfig.url,
 };
 
-export function websiteJsonLd(locale: Locale, description: string): JsonLdObject {
+export function websiteJsonLd(locale: Locale, description: string, alternateName?: string): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteConfig.name,
+    alternateName: alternateName || undefined,
     description,
     url: absoluteUrl(localizePath(locale)),
     inLanguage: locale,
